@@ -1,0 +1,81 @@
+## Testing Instructions
+
+### Step 1: Start the Application
+```bash
+mvn spring-boot:run
+```
+
+### Step 2: Get JWT Tokens for Different User Types
+
+**Admin User (All Permissions):**
+```bash
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "userType": "admin"}'
+```
+
+**Editor User (Read + Write):**
+```bash
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "editor", "userType": "editor"}'
+```
+
+**Viewer User (Read Only):**
+```bash
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "viewer", "userType": "viewer"}'
+```
+
+**Writer User (Write Only):**
+```bash
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "writer", "userType": "writer"}'
+```
+
+### Step 3: Test Different Endpoints
+
+Replace `YOUR_JWT_TOKEN` with the token received from login:
+
+**Test Read Permission:**
+```bash
+curl -X GET http://localhost:8080/documents/read \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+**Test Write Permission:**
+```bash
+curl -X POST http://localhost:8080/documents/write \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+**Test Delete Permission:**
+```bash
+curl -X DELETE http://localhost:8080/documents/delete \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+**Test Admin Permission:**
+```bash
+curl -X GET http://localhost:8080/documents/admin \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+**Test Complex SpEL Expression:**
+```bash
+curl -X GET http://localhost:8080/documents/complex \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+## Key Learning Points:
+
+1. **@PreAuthorize** annotations check permissions before method execution
+2. **hasAuthority()** checks for specific permissions (prefixed with 'PERM_')
+3. **hasRole()** checks for roles (prefixed with 'ROLE_')
+4. **SpEL expressions** allow complex permission logic
+5. **JWT tokens** carry user permissions in the payload
+6. **Method-level security** is enforced at the service layer
+
+Try different user types with different endpoints to see how permissions work!
